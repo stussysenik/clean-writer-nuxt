@@ -108,5 +108,49 @@ function migrate(db: InstanceType<typeof Database>): void {
     CREATE INDEX IF NOT EXISTS idx_documents_project ON documents(projectId);
     CREATE INDEX IF NOT EXISTS idx_journal_user_date ON journal_entries(userId, entryDate);
     CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(userId);
+
+    CREATE TABLE IF NOT EXISTS experiments (
+      id           TEXT PRIMARY KEY,
+      slug         TEXT NOT NULL UNIQUE,
+      name         TEXT NOT NULL,
+      status       TEXT NOT NULL DEFAULT 'draft',
+      variants     TEXT NOT NULL,
+      targetMetric TEXT,
+      createdAt    TEXT NOT NULL,
+      endedAt      TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS experiment_assignments (
+      experimentId TEXT NOT NULL,
+      userId       TEXT NOT NULL,
+      variant      TEXT NOT NULL,
+      assignedAt   TEXT NOT NULL,
+      PRIMARY KEY (experimentId, userId),
+      FOREIGN KEY (experimentId) REFERENCES experiments(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS experiment_events (
+      id           TEXT PRIMARY KEY,
+      experimentId TEXT NOT NULL,
+      userId       TEXT NOT NULL,
+      variant      TEXT NOT NULL,
+      eventType    TEXT NOT NULL,
+      payload      TEXT,
+      createdAt    TEXT NOT NULL,
+      FOREIGN KEY (experimentId) REFERENCES experiments(id) ON DELETE CASCADE
+    );
+    CREATE INDEX IF NOT EXISTS idx_exp_events_experiment ON experiment_events(experimentId);
+    CREATE INDEX IF NOT EXISTS idx_exp_assignments_experiment ON experiment_assignments(experimentId);
+
+    -- Seed: login page tagline A/B test
+    INSERT OR IGNORE INTO experiments (id, slug, name, status, variants, createdAt)
+    VALUES (
+      'exp_login_tagline',
+      'login-tagline',
+      'Login page tagline',
+      'running',
+      '[{"id":"control","weight":50,"config":{"tagline":"A forward-only typewriter."}},{"id":"analytics","weight":50,"config":{"tagline":"Write with insight. Built on DuckDB + SQLite analytics."}}]',
+      datetime('now')
+    );
   `)
 }

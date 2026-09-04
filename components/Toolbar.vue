@@ -31,6 +31,7 @@ const emit = defineEmits<{
   (e: "toggle-unstylized"): void
   (e: "toggle-novel"): void
   (e: "toggle-char-counts"): void
+  (e: "toggle-toolbar"): void
 }>()
 
 const iconColor = computed(() => getIconColor(props.theme.background, props.unstylizedMode ? "#333333" : props.theme.text))
@@ -74,6 +75,7 @@ const buttons = computed<Btn[]>(() => {
     { id: "export", icon: "download", label: "Export", tooltip: "Download as markdown file", shortcut: mod("⇧E"), action: () => emit("export") },
     { id: "sample", icon: "sample", label: "Sample", tooltip: "Load sample text", action: () => emit("sample-text") },
     { id: "clear", icon: "trash", label: "Clear", tooltip: "Clear all content", shortcut: mod("⇧D"), action: () => emit("clear") },
+    { id: "hide-toolbar", icon: "eye-off", label: "Hide", tooltip: "Hide toolbar", shortcut: mod("⇧T"), action: () => emit("toggle-toolbar") },
   ]
 })
 
@@ -92,7 +94,7 @@ const activeColor = computed(() => props.theme.accent)
             <button
               class="min-w-[44px] min-h-[44px] flex flex-col items-center justify-center gap-0.5 p-2 rounded-xl transition-all duration-150 hover:bg-current/5"
               :class="b.disabled ? 'opacity-30 cursor-not-allowed' : b.active ? 'opacity-100' : 'opacity-60 hover:opacity-100'"
-              :style="b.active ? { color: activeColor } : undefined"
+              :style="{ color: b.active ? activeColor : iconColor }"
               :aria-label="b.tooltip"
               :data-testid="`${b.id}-btn`"
               :disabled="b.disabled"

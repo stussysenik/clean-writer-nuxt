@@ -281,6 +281,39 @@ export interface FeedbackContext {
   viewportWidth?: number; viewportHeight?: number
 }
 
+export type ExperimentStatus = "draft" | "running" | "ended"
+
+export interface ExperimentVariant {
+  id: string
+  weight: number
+  config: Record<string, unknown>
+}
+
+export interface Experiment {
+  id: string
+  slug: string
+  name: string
+  status: ExperimentStatus
+  variants: ExperimentVariant[]
+  targetMetric: string | null
+  createdAt: string
+  endedAt: string | null
+}
+
+export interface ExperimentAssignment {
+  experimentId: string
+  userId: string
+  variant: string
+  assignedAt: string
+}
+
+export interface AnalyticsOverview {
+  available: boolean
+  dailyWordCounts: Array<{ date: string; words: number }>
+  streak: number
+  velocity: number
+}
+
 export interface FeedbackNote {
   id: string; kind: FeedbackKind; note: string; contactEmail?: string
   wantsReply: boolean; source: "sidebar"; syncStatus: FeedbackSyncStatus

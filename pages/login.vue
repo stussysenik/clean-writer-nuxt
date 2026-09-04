@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue"
+import { ref, onMounted, computed } from "vue"
 import { useRouter } from "vue-router"
 import { useAuth } from "~/composables/useAuth"
+import { useExperiments } from "~/composables/useExperiments"
 
 const auth = useAuth()
 const router = useRouter()
+const experiments = useExperiments()
+
+const DEFAULT_TAGLINE = "A forward-only typewriter."
+const tagline = computed(() => {
+  const variant = experiments.variantFor("login-tagline")
+  if (variant === "analytics") return "Write with insight. Built on DuckDB + SQLite analytics."
+  return DEFAULT_TAGLINE
+})
 
 onMounted(async () => {
   await auth.checkSession()
   if (auth.isAuthenticated.value) router.push("/")
+  await experiments.load()
+  experiments.track("login-tagline", "exposure")
 })
 
 const mode = ref<"login" | "register">("login")
@@ -40,7 +51,7 @@ async function submit() {
     <div class="w-full max-w-sm">
       <div class="text-center mb-8">
         <h1 class="text-2xl font-bold tracking-tight" style="color: var(--color-text, #1a1a1a)">Clean Writer</h1>
-        <p class="text-sm mt-1 opacity-60">A forward-only typewriter.</p>
+        <p class="text-sm mt-1 opacity-60">{{ tagline }}</p>
       </div>
 
       <form

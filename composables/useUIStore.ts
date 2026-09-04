@@ -12,6 +12,8 @@ interface UIState {
   devPanelOpen: boolean
   mobileWelcomeDismissed: boolean
   hidden: HiddenUISections
+  /** Master toolbar/ribbon visibility */
+  showToolbar: boolean
   /** Per-mode settings: color/maxWidth/lineHeight overrides */
   modeSettings: Record<WorkstationMode, { color: string | null; maxWidth: number | null; lineHeight: number | null }>
 }
@@ -26,6 +28,7 @@ const state = reactive<UIState>({
   devPanelOpen: false,
   mobileWelcomeDismissed: false,
   hidden: defaultHiddenUISections(),
+  showToolbar: true,
   modeSettings: {
     write: { color: null, maxWidth: null, lineHeight: null },
     journal: { color: null, maxWidth: null, lineHeight: null },
@@ -52,6 +55,7 @@ export function useUIStore() {
   function toggleCustomizer() { state.customizerOpen = !state.customizerOpen }
   function toggleCommandPalette() { state.commandPaletteOpen = !state.commandPaletteOpen }
   function toggleDevPanel() { state.devPanelOpen = !state.devPanelOpen }
+  function toggleToolbar() { state.showToolbar = !state.showToolbar }
 
   function setModeSetting(
     mode: WorkstationMode,
@@ -76,6 +80,7 @@ export function useUIStore() {
     toggleCustomizer,
     toggleCommandPalette,
     toggleDevPanel,
+    toggleToolbar,
     setModeSetting,
     toggleHidden,
   }

@@ -218,6 +218,7 @@ const commandItems = computed<CommandItem[]>(() => {
     ...FONT_OPTIONS.map(f => ({ id: `font-${f.id}`, label: `Font: ${f.name}`, category: "Font", action: () => themeStore.setFont(f.id) })),
     { id: "ui-customize", label: "Customize Appearance…", category: "UI", action: () => ui.toggleCustomizer() },
     { id: "ui-sample", label: "Load Sample Text", category: "UI", action: () => showSampleDialog.value = true },
+    { id: "ui-toggle-toolbar", label: ui.state.showToolbar ? "Hide Toolbar" : "Show Toolbar", shortcut: "⌘⇧T", category: "UI", action: () => ui.toggleToolbar() },
   ]
 })
 
@@ -232,6 +233,7 @@ function onGlobalKeydown(e: KeyboardEvent) {
   if (mod && e.shiftKey && e.key.toLowerCase() === "b") { e.preventDefault(); ui.toggleSidebar(); return }
   if (mod && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); commandPaletteOpen.value = !commandPaletteOpen.value; return }
   if (mod && e.shiftKey && e.key.toLowerCase() === "p") { e.preventDefault(); viewMode.value = viewMode.value === "write" ? "preview" : "write"; return }
+  if (mod && e.shiftKey && e.key.toLowerCase() === "t") { e.preventDefault(); ui.toggleToolbar(); return }
 }
 
 // Focus-mode arrow key capture
@@ -335,7 +337,7 @@ const mobileBackground = computed(() => {
 
     <!-- Ribbon (mode rail) -->
     <Ribbon
-      v-if="!ui.state.sidebarOpen && !unstylizedMode && !ui.state.hidden.ribbon"
+      v-if="ui.state.showToolbar && !ui.state.sidebarOpen && !unstylizedMode && !ui.state.hidden.ribbon"
       :theme="currentTheme"
       :mode="ui.state.workstationMode"
       :mode-colors="modeColors"
@@ -385,6 +387,7 @@ const mobileBackground = computed(() => {
 
     <!-- Toolbar -->
     <Toolbar
+      v-if="ui.state.showToolbar"
       :theme="currentTheme"
       :view-mode="viewMode"
       :has-strikethroughs="hasStrikethroughs"
@@ -405,7 +408,20 @@ const mobileBackground = computed(() => {
       @toggle-unstylized="toggleUnstylized"
       @toggle-novel="toggleMode('novel')"
       @toggle-char-counts="showCharCounts = !showCharCounts"
+      @toggle-toolbar="ui.toggleToolbar()"
     />
+
+    <!-- Persistent show-UI handle when toolbar is hidden -->
+    <button
+      v-if="!ui.state.showToolbar"
+      class="fixed bottom-3 right-3 z-[60] w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-110"
+      :style="{ backgroundColor: currentTheme.text + '20', color: currentTheme.text, backdropFilter: 'blur(8px)' }"
+      aria-label="Show toolbar (⌘⇧T)"
+      title="Show toolbar — ⌘⇧T"
+      @click="ui.toggleToolbar()"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
 
     <!-- Command Palette -->
     <CommandPalette
